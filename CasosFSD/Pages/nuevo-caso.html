@@ -1,0 +1,567 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo Caso - Sistema FSD</title>
+    <style>
+        /* (Tu CSS completo aquí - está perfecto, no lo cambio) */
+        :root {
+            --primary: #223a7d;
+            --primary-dark: #1a2d5f;
+            --secondary: #4CAF50;
+            --danger: #f44336;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+            --border: #dee2e6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 25px 30px;
+        }
+
+            .header h1 {
+                font-size: 28px;
+                font-weight: 600;
+                margin-bottom: 5px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .header h1::before {
+                    content: "📋";
+                    font-size: 32px;
+                }
+
+            .header p {
+                color: rgba(255, 255, 255, 0.9);
+                font-size: 16px;
+            }
+
+        .content {
+            padding: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                font-weight: 600;
+                color: var(--primary-dark);
+                font-size: 14px;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+            .form-control:focus {
+                outline: none;
+                border-color: var(--primary);
+                box-shadow: 0 0 0 3px rgba(34, 58, 125, 0.1);
+            }
+
+            .form-control:disabled {
+                background: #f8f9fa;
+                cursor: not-allowed;
+            }
+
+        textarea.form-control {
+            min-height: 150px;
+            resize: vertical;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+            .btn-primary:hover {
+                background: var(--primary-dark);
+                transform: translateY(-2px);
+                box-shadow: 0 5px 15px rgba(34, 58, 125, 0.2);
+            }
+
+        .btn-secondary {
+            background: var(--gray);
+            color: white;
+        }
+
+            .btn-secondary:hover {
+                background: #5a6268;
+            }
+
+        .btn-icon {
+            font-size: 18px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .preview-card {
+            background: var(--light);
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+            .preview-card h3 {
+                color: var(--primary);
+                margin-bottom: 10px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .preview-card h3::before {
+                    content: "👁️";
+                }
+
+        #slugPreview {
+            font-family: 'Consolas', monospace;
+            background: white;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            color: var(--gray);
+            word-break: break-all;
+        }
+
+        .form-help {
+            font-size: 13px;
+            color: var(--gray);
+            margin-top: 6px;
+            font-style: italic;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,. 3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Nuevo Caso FSD</h1>
+            <p>Agregar un nuevo caso al sistema de depósitos atendidos</p>
+        </div>
+
+        <div class="content">
+            <div class="alert" id="mensaje"></div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="nombreEntidad" class="required">Nombre de Entidad</label>
+                    <input type="text" id="nombreEntidad" class="form-control"
+                           placeholder="Ej: Caja Rural Señor de Luren" autofocus>
+                </div>
+
+                <div class="form-group">
+                    <label for="anio" class="required">Año del Caso</label>
+                    <input type="number" id="anio" class="form-control"
+                           min="1990" max="2030" value="2026">
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="estado">Estado del Proceso</label>
+                    <select id="estado" class="form-control">
+                        <option value="Nuevo" selected>Nuevo</option>
+                        <option value="En Proceso">En Proceso</option>
+                        <option value="Concluido">Concluido</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipoEntidad">Tipo de Entidad</label>
+                    <select id="tipoEntidad" class="form-control">
+                        <option value="Banco" selected>Banco</option>
+                        <option value="Caja Municipal">Caja Municipal</option>
+                        <option value="Caja Rural">Caja Rural</option>
+                        <option value="Financiera">Financiera</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="fechaInicio">Fecha de Inicio</label>
+                    <input type="date" id="fechaInicio" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaFin">Fecha de Finalización</label>
+                    <input type="date" id="fechaFin" class="form-control">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="documentoURL">URL del Documento Oficial</label>
+                <input type="url" id="documentoURL" class="form-control"
+                       placeholder="https://ejemplo.com/resolucion. pdf">
+                <div class="form-help">Opcional.  Enlace a resolución SBS o documento oficial. </div>
+            </div>
+
+            <div class="form-group">
+                <label for="descripcion" class="required">Descripción Detallada</label>
+                <textarea id="descripcion" class="form-control"
+                          placeholder="Redacte aquí la descripción completa del caso. "></textarea>
+            </div>
+
+            <div class="btn-group">
+                <button id="btnGuardar" class="btn btn-primary" onclick="guardarCaso()">
+                    <span class="btn-icon">💾</span> Guardar Caso
+                </button>
+
+                <button class="btn btn-secondary" onclick="window.location.href='admin-casos.html'">
+                    <span class="btn-icon">↩️</span> Volver al Dashboard
+                </button>
+
+                <button class="btn btn-secondary" onclick="limpiarFormulario()">
+                    <span class="btn-icon">🗑️</span> Limpiar Formulario
+                </button>
+            </div>
+
+            <div class="preview-card">
+                <h3>Vista Previa del Slug</h3>
+                <div id="slugPreview">El slug se generará automáticamente a partir del nombre</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==============================================
+        // 🔧 CONFIGURACIÓN PARA VISUAL STUDIO
+        // ==============================================
+        const API_BASE = '/API';
+
+        const API = {
+            guardar: `${API_BASE}/guardar-caso.aspx`,
+            listar: `${API_BASE}/listar-casos.aspx`
+        };
+
+        // Elementos DOM
+        const elementos = {
+            mensaje: document.getElementById('mensaje'),
+            nombreEntidad: document.getElementById('nombreEntidad'),
+            slugPreview: document.getElementById('slugPreview'),
+            btnGuardar: document.getElementById('btnGuardar')
+        };
+
+        // ==============================================
+        // ⚡ GENERACIÓN DE SLUG EN TIEMPO REAL
+        // ==============================================
+        if (elementos.nombreEntidad) {
+            elementos.nombreEntidad.addEventListener('input', function (e) {
+                const slug = generarSlug(e.target.value);
+                elementos.slugPreview.textContent = slug || 'Esperando nombre...';
+                elementos.slugPreview.style.color = slug ? '#223a7d' : '#6c757d';
+            });
+        }
+
+        function generarSlug(texto) {
+            if (!texto) return '';
+
+            return texto.toLowerCase()
+                .replace(/[áàäâ]/g, 'a').replace(/[éèëê]/g, 'e')
+                .replace(/[íìïî]/g, 'i').replace(/[óòöô]/g, 'o')
+                .replace(/[úùüû]/g, 'u').replace(/ñ/g, 'n')
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/\s+/g, '-')
+                .replace(/-+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        // ==============================================
+        // 💾 FUNCIÓN DE GUARDADO SIMPLIFICADA
+        // ==============================================
+        async function guardarCaso() {
+            console.log('💾 Iniciando guardado.. .');
+
+            const datos = {
+                nombreEntidad: document.getElementById('nombreEntidad').value,
+                anio: parseInt(document.getElementById('anio').value) || new Date().getFullYear(),
+                estado: document.getElementById('estado').value || 'Nuevo',
+                tipoEntidad: document.getElementById('tipoEntidad').value || '',
+                fechaInicio: document.getElementById('fechaInicio').value || null,
+                fechaFin: document.getElementById('fechaFin').value || null,
+                descripcion: document.getElementById('descripcion').value || '',
+                documentoURL: document.getElementById('documentoURL').value || null,
+                usuarioCreacion: 'admin'
+            };
+
+            // Validar
+            if (!datos.nombreEntidad || datos.nombreEntidad.trim() === '') {
+                mostrarError('❌ El nombre de la entidad es obligatorio');
+                return false;
+            }
+
+            // Loading
+            if (elementos.btnGuardar) {
+                elementos.btnGuardar.innerHTML = '<span class="loading"></span> Guardando...';
+                elementos.btnGuardar.disabled = true;
+            }
+
+            try {
+                console.log('📤 Enviando a:', API.guardar);
+                console.log('📦 Datos:', datos);
+
+                const response = await fetch(API.guardar, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                console.log('📊 Respuesta HTTP:', response.status, response.statusText);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const resultado = await response.json();
+                console.log('✅ Resultado:', resultado);
+
+                if (resultado.success) {
+                    mostrarExito(`
+                        <strong>✅ ¡Caso guardado exitosamente!</strong><br><br>
+                        <strong>ID:</strong> ${resultado.id}<br>
+                        <strong>Entidad:</strong> ${resultado.nombreEntidad}<br>
+                        <strong>Año:</strong> ${resultado.anio}<br>
+                        <strong>Slug:</strong> ${resultado.slug}
+                    `);
+
+                    // Redirigir después de 2 segundos
+                    setTimeout(() => {
+                        window.location.href = 'admin-casos.html';
+                    }, 2000);
+
+                    return true;
+                } else {
+                    throw new Error(resultado.error || 'Error desconocido');
+                }
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                mostrarError(`❌ Error al guardar:  ${error.message}`);
+                return false;
+            } finally {
+                if (elementos.btnGuardar) {
+                    elementos.btnGuardar.innerHTML = '<span class="btn-icon">💾</span> Guardar Caso';
+                    elementos.btnGuardar.disabled = false;
+                }
+            }
+        }
+
+        // ==============================================
+        // 🎨 FUNCIONES DE UI
+        // ==============================================
+        function mostrarExito(html) {
+            if (elementos.mensaje) {
+                elementos.mensaje.innerHTML = html;
+                elementos.mensaje.className = 'alert alert-success';
+                elementos.mensaje.style.display = 'block';
+                elementos.mensaje.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function mostrarError(html) {
+            if (elementos.mensaje) {
+                elementos.mensaje.innerHTML = html;
+                elementos.mensaje.className = 'alert alert-error';
+                elementos.mensaje.style.display = 'block';
+                elementos.mensaje.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        function limpiarFormulario() {
+            const campos = ['nombreEntidad', 'anio', 'descripcion', 'documentoURL', 'fechaInicio', 'fechaFin', 'tipoEntidad'];
+            campos.forEach(id => {
+                const campo = document.getElementById(id);
+                if (campo) campo.value = '';
+            });
+
+            if (document.getElementById('anio')) {
+                document.getElementById('anio').value = new Date().getFullYear();
+            }
+
+            if (document.getElementById('estado')) {
+                document.getElementById('estado').value = 'Nuevo';
+            }
+
+            if (elementos.slugPreview) {
+                elementos.slugPreview.textContent = 'El slug se generará automáticamente a partir del nombre';
+                elementos.slugPreview.style.color = '#6c757d';
+            }
+
+            if (elementos.mensaje) {
+                elementos.mensaje.style.display = 'none';
+            }
+
+            if (elementos.nombreEntidad) {
+                elementos.nombreEntidad.focus();
+            }
+        }
+
+        // ==============================================
+        // 🚀 INICIALIZACIÓN
+        // ==============================================
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('📝 Editor de Casos FSD - Iniciado');
+            console.log('🔗 API Base:', API_BASE);
+
+            const hoy = new Date().toISOString().split('T')[0];
+            const anioActual = new Date().getFullYear();
+
+            if (document.getElementById('fechaInicio')) {
+                document.getElementById('fechaInicio').value = hoy;
+            }
+
+            if (document.getElementById('anio')) {
+                document.getElementById('anio').value = anioActual;
+            }
+
+            if (elementos.nombreEntidad) {
+                elementos.nombreEntidad.focus();
+            }
+        });
+    </script>
+</body>
+</html>

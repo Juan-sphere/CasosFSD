@@ -1,0 +1,556 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Casos FSD</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #223a7d;
+            margin-bottom: 0.5em;
+            border-bottom: 3px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+
+        .filtros {
+            background: #e3f2fd;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+            .filtros input, .filtros select {
+                padding: 10px 15px;
+                border: 1px solid #ccc;
+                border-radius: 6px;
+                font-size: 1em;
+                min-width: 200px;
+            }
+
+            .filtros button {
+                padding: 10px 20px;
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-weight: bold;
+                transition: all 0.3s ease;
+            }
+
+                .filtros button:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+                }
+
+        .btn-nuevo {
+            background: linear-gradient(to right, #4CAF50, #2E7D32);
+            color: white;
+            margin-left: auto;
+        }
+
+        .btn-filtrar {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-limpiar {
+            background-color: #9e9e9e;
+            color: white;
+        }
+
+        .estadisticas-card {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            font-size: 0.95em;
+        }
+
+        thead {
+            background: linear-gradient(to right, #223a7d, #3f51b5);
+            color: white;
+        }
+
+        th, td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+            tbody tr:hover {
+                background-color: #f5f9ff;
+            }
+
+        .estado-concluido {
+            color: #2E7D32;
+            font-weight: bold;
+        }
+
+        .estado-nuevo {
+            color: #2196F3;
+            font-weight: bold;
+        }
+
+        .estado-enproceso {
+            color: #FF9800;
+            font-weight: bold;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+            .btn:hover {
+                opacity: 0.85;
+            }
+
+        .btn-editar {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .btn-ver {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .btn-eliminar {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .cargando, .error, .sin-resultados {
+            text-align: center;
+            padding: 40px;
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .error {
+            color: #d32f2f;
+            background-color: #ffebee;
+            border-radius: 8px;
+        }
+
+        .paginacion {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+            .paginacion button {
+                padding: 8px 15px;
+                background-color: #e0e0e0;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+
+                .paginacion button.active {
+                    background-color: #223a7d;
+                    color: white;
+                }
+
+        .conexion-status {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 8px 15px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Dashboard de Casos FSD</h1>
+
+        <div class="filtros">
+            <input type="text" id="buscar" placeholder="Buscar por nombre de entidad..." title="Buscar">
+            <select id="filtroAnio">
+                <option value="">Filtrar por año</option>
+            </select>
+            <select id="filtroEstado">
+                <option value="">Filtrar por estado</option>  
+                <option value="Nuevo">Nuevo</option>
+                <option value="En Proceso">En Proceso</option>
+                <option value="Concluido">Concluido</option>
+            </select>
+            <button class="btn-filtrar" onclick="aplicarFiltrosYMostrar()">🔍 Filtrar</button>
+            <button class="btn-limpiar" onclick="limpiarFiltros()">🔄 Limpiar Filtros</button>
+            <button class="btn-nuevo" onclick="window.location.href='nuevo-caso.html'">
+                ➕ Nuevo Caso
+            </button>
+        </div>
+
+        <div id="estadisticas" class="estadisticas-card">
+            Cargando estadísticas...
+        </div>
+
+        <div id="tabla-container">
+            <div id="tablaCasos" class="cargando">Cargando casos...</div>
+        </div>
+    </div>
+
+    <div id="conexion-status" class="conexion-status" style="display: none;"></div>
+
+    <script>
+        // ==========================================
+        // 🔧 CONFIGURACIÓN PARA VISUAL STUDIO
+        // ==========================================
+        const API_BASE = '/API';  // Ruta a tu carpeta API en Visual Studio
+
+        const API = {
+            listar: `${API_BASE}/listar-casos.aspx`,
+            guardar: `${API_BASE}/guardar-caso.aspx`,
+            eliminar: `${API_BASE}/casos-api. ashx? action=delete`,
+            obtener: `${API_BASE}/casos-api.ashx?action=getone`
+        };
+
+        console.log('🔗 APIs configuradas:', API);
+
+        // Variables globales
+        let todosLosCasos = [];
+        let paginaActual = 1;
+        const casosPorPagina = 15;
+
+        // ==========================================
+        // 📥 CARGAR CASOS DESDE API
+        // ==========================================
+        async function cargarCasos() {
+            const tabla = document.getElementById('tablaCasos');
+            tabla.innerHTML = '<p class="cargando">⏳ Cargando casos...</p>';
+
+            mostrarConexionStatus('Conectando... ', 'warning');
+
+            try {
+                console.log('📡 Llamando a:', API.listar);
+
+                const response = await fetch(API.listar);
+
+                console.log('📊 Status:', response.status);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+                const resultado = await response.json();
+                console.log('✅ Datos recibidos:', resultado);
+
+                if (resultado.success) {
+                    todosLosCasos = resultado.data;
+                    aplicarFiltrosYMostrar();
+                    actualizarEstadisticas(resultado.data);
+                    actualizarFiltroAnios(resultado.data);
+
+                    mostrarConexionStatus(`✅ ${resultado.count} casos cargados`, 'success');
+                    setTimeout(() => ocultarConexionStatus(), 3000);
+
+                } else {
+                    throw new Error(resultado.error || 'Error en la respuesta');
+                }
+
+            } catch (error) {
+                console.error('❌ Error:', error);
+                mostrarConexionStatus('❌ Error de conexión', 'error');
+
+                tabla.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Error cargando datos</h3>
+                        <p><strong>URL:</strong> ${API.listar}</p>
+                        <p><strong>Error:</strong> ${error.message}</p>
+
+                        <div style="margin-top: 20px;">
+                            <button onclick="cargarCasos()" style="padding: 10px 20px; background:#2196F3; color:white; border:none; border-radius: 5px; cursor:pointer;">
+                                🔄 Reintentar
+                            </button>
+
+                            <button onclick="verificarAPI()" style="padding:10px 20px; background:#FF9800; color:white; border:none; border-radius:5px; cursor:pointer; margin-left:10px;">
+                                🔍 Diagnosticar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==========================================
+        // 🎨 MOSTRAR CASOS CON PAGINACIÓN
+        // ==========================================
+        function aplicarFiltrosYMostrar() {
+            const buscarTexto = document.getElementById('buscar').value.toLowerCase();
+            const filtroAnio = document.getElementById('filtroAnio').value;
+            const filtroEstado = document.getElementById('filtroEstado').value;
+
+            let casosFiltrados = todosLosCasos. filter(caso => {
+                const coincideNombre = (caso.nombreEntidad || '').toLowerCase().includes(buscarTexto);
+                const coincideAnio = ! filtroAnio || caso.anio == filtroAnio;
+                const coincideEstado = !filtroEstado || caso.estado === filtroEstado;
+                return coincideNombre && coincideAnio && coincideEstado;
+            });
+
+            if (casosFiltrados.length === 0) {
+                document.getElementById('tablaCasos').innerHTML = '<p class="sin-resultados">🔍 No se encontraron casos con los filtros actuales.</p>';
+                return;
+            }
+
+            mostrarCasosPaginados(casosFiltrados);
+        }
+
+        function mostrarCasosPaginados(casos) {
+            const inicio = (paginaActual - 1) * casosPorPagina;
+            const fin = inicio + casosPorPagina;
+            const casosPagina = casos.slice(inicio, fin);
+
+            const htmlTabla = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Entidad</th>
+                            <th>Año</th>
+                            <th>Estado</th>
+                            <th>Fechas</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${casosPagina.map(caso => `
+                            <tr>
+                                <td><strong>#${caso.id}</strong></td>
+                                <td><strong>${caso.nombreEntidad || 'N/A'}</strong></td>
+                                <td>${caso.anio || 'N/A'}</td>
+                                <td><span class="estado-${(caso.estado || 'nuevo').toLowerCase().replace(' ', '')}">${caso.estado || 'Nuevo'}</span></td>
+                                <td><small>${caso.fechaInicio || 'No iniciado'}${caso.fechaFin ? ' → ' + caso.fechaFin : ''}</small></td>
+                                <td title="${caso.descripcionCorta || caso.descripcion || ''}">${((caso.descripcionCorta || caso.descripcion || '').substring(0, 50))}${((caso.descripcionCorta || caso.descripcion || '').length > 50) ? '...' : ''}</td>
+                                <td class="acciones">
+                                    <button class="btn btn-ver" onclick="verCaso(${caso.id})" title="Ver detalles">👁️ Ver</button>
+                                    <button class="btn btn-editar" onclick="editarCaso(${caso.id})" title="Editar">✏️ Editar</button>
+                                    <button class="btn btn-eliminar" onclick="eliminarCaso(${caso.id})" title="Eliminar">🗑️</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                ${generarPaginacion(casos.length)}
+                <p style="margin-top:15px;"><strong>Mostrando: </strong> ${casosPagina.length} de ${casos.length} casos. </p>
+            `;
+
+            document.getElementById('tablaCasos').innerHTML = htmlTabla;
+        }
+
+        // ==========================================
+        // 📊 ESTADÍSTICAS
+        // ==========================================
+        function actualizarEstadisticas(casos) {
+            const total = casos.length;
+            const nuevos = casos.filter(c => c.estado === 'Nuevo').length;
+            const proceso = casos.filter(c => c.estado === 'En Proceso').length;
+            const concluidos = casos.filter(c => c.estado === 'Concluido').length;
+            const añosUnicos = [... new Set(casos.map(c => c.anio).filter(Boolean))].sort((a, b) => b - a);
+
+            document.getElementById('estadisticas').innerHTML = `
+                📈 <strong>Resumen General:</strong>
+                <strong>${total}</strong> casos totales |
+                <span class="estado-nuevo">${nuevos} nuevos</span> |
+                <span class="estado-enproceso">${proceso} en proceso</span> |
+                <span class="estado-concluido">${concluidos} concluidos</span>
+                ${añosUnicos.length > 0 ? `<br>Años activos: ${añosUnicos. join(', ')}` : ''}
+            `;
+        }
+
+        function actualizarFiltroAnios(casos) {
+            const select = document.getElementById('filtroAnio');
+            const años = [... new Set(casos.map(c => c.anio).filter(año => año && ! isNaN(año)))].sort((a, b) => b - a);
+
+            while (select.options.length > 1) select.remove(1);
+            años.forEach(año => {
+                const option = new Option(año, año);
+                select.appendChild(option);
+            });
+        }
+
+        // ==========================================
+        // 🔄 PAGINACIÓN
+        // ==========================================
+        function generarPaginacion(totalCasos) {
+            const totalPaginas = Math.ceil(totalCasos / casosPorPagina);
+            if (totalPaginas <= 1) return '';
+
+            let html = '<div class="paginacion">';
+            for (let i = 1; i <= totalPaginas; i++) {
+                html += `<button onclick="cambiarPagina(${i})" ${i === paginaActual ?  'class="active"' :  ''}>${i}</button>`;
+            }
+            html += '</div>';
+            return html;
+        }
+
+        function cambiarPagina(numeroPagina) {
+            paginaActual = numeroPagina;
+            aplicarFiltrosYMostrar();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function limpiarFiltros() {
+            document.getElementById('buscar').value = '';
+            document. getElementById('filtroAnio').value = '';
+            document.getElementById('filtroEstado').value = '';
+            paginaActual = 1;
+            aplicarFiltrosYMostrar();
+        }
+
+        // ==========================================
+        // ⚡ ACCIONES
+        // ==========================================
+        function verCaso(id) {
+            // Abrir modal o nueva página
+            window.open(`detalle-caso.html?id=${id}`, '_blank');
+        }
+
+        function editarCaso(id) {
+            window.location.href = `nuevo-caso.html?id=${id}`;
+        }
+
+        async function eliminarCaso(id) {
+            if (! confirm(`¿Está seguro de eliminar el caso #${id}? `)) return;
+
+            try {
+                const response = await fetch(`${API.eliminar}&id=${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('✅ Caso eliminado correctamente');
+                    cargarCasos();
+                } else {
+                    alert('❌ Error:  ' + (data.data?. error || 'Error desconocido'));
+                }
+
+            } catch (error) {
+                alert('❌ Error al eliminar:  ' + error.message);
+            }
+        }
+
+        // ==========================================
+        // 🔔 INDICADOR DE CONEXIÓN
+        // ==========================================
+        function mostrarConexionStatus(mensaje, tipo = 'info') {
+            const status = document.getElementById('conexion-status');
+            status.textContent = mensaje;
+            status.style.display = 'block';
+
+            const colores = {
+                success: '#4CAF50',
+                error: '#f44336',
+                warning: '#FF9800',
+                info:  '#2196F3'
+            };
+
+            status.style.background = colores[tipo] || colores.info;
+        }
+
+        function ocultarConexionStatus() {
+            const status = document.getElementById('conexion-status');
+            status.style.opacity = '0';
+            setTimeout(() => {
+                status.style.display = 'none';
+                status.style.opacity = '1';
+            }, 300);
+        }
+
+        // ==========================================
+        // 🔍 DIAGNÓSTICO
+        // ==========================================
+        async function verificarAPI() {
+            console.log('🔍 Verificando API...');
+
+            const urls = [
+                API.listar,
+                API. guardar,
+                '/API/casos-api.ashx?action=getall'
+            ];
+
+            console.log('Probando URLs:', urls);
+
+            for (const url of urls) {
+                try {
+                    const response = await fetch(url);
+                    console.log(`${response.ok ? '✅' : '❌'} ${url}:  ${response.status}`);
+                } catch (error) {
+                    console.log(`❌ ${url}: ${error.message}`);
+                }
+            }
+        }
+
+        // ==========================================
+        // 🚀 INICIALIZACIÓN
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🚀 Dashboard FSD - Iniciado');
+            console.log('🔗 API Base:', API_BASE);
+
+            cargarCasos();
+
+            // Event listeners para filtros
+            document.getElementById('buscar').addEventListener('input', function() {
+                clearTimeout(this.timeout);
+                this.timeout = setTimeout(() => aplicarFiltrosYMostrar(), 500);
+            });
+
+            document.getElementById('filtroAnio').addEventListener('change', aplicarFiltrosYMostrar);
+            document.getElementById('filtroEstado').addEventListener('change', aplicarFiltrosYMostrar);
+        });
+    </script>
+</body>
+</html>
